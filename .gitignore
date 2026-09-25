@@ -1,0 +1,25 @@
+# Maven
+target/
+
+# GraalVM Native Image generated files
+native/*.dll
+native/*.lib
+native/*.exp
+native/*.pdb
+
+# Generated Native Image C headers
+native/*.h
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+Thumbs.db
+.DS_Store
