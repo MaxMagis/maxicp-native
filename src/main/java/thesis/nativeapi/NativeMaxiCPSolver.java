@@ -168,6 +168,40 @@ final class NativeMaxiCPSolver {
         );
     }
 
+    void table(int[] varIds, int[][] tuples) {
+
+        if (varIds.length == 0) {
+            throw new IllegalArgumentException(
+                    "table requires at least one variable"
+            );
+        }
+
+        if (tuples.length == 0) {
+            throw new IllegalArgumentException(
+                    "table requires at least one tuple"
+            );
+        }
+
+        CPIntVar[] vars =
+                new CPIntVar[varIds.length];
+
+        for (int i = 0; i < varIds.length; i++) {
+            vars[i] = getVar(varIds[i]);
+        }
+
+        for (int[] tuple : tuples) {
+            if (tuple.length != varIds.length) {
+                throw new IllegalArgumentException(
+                        "table tuple width does not match variable count"
+                );
+            }
+        }
+
+        post(
+                CPFactory.table(vars, tuples)
+        );
+    }
+
     // --------------------------------------------------
     // Boolean / reification layer
     // --------------------------------------------------

@@ -381,6 +381,53 @@ public final class NativeAPI {
         }
     }
 
+    // -----------------------------------------------------
+    // Table
+    // -----------------------------------------------------
+
+    @CEntryPoint(name = "maxicp_table")
+    public static int table(
+            IsolateThread thread,
+            long solverId,
+            CIntPointer varIds,
+            int varCount,
+            CIntPointer flatTuples,
+            int tupleCount) {
+
+        try {
+            if (varCount <= 0 || tupleCount <= 0) {
+                return -1;
+            }
+
+            int[] ids = new int[varCount];
+
+            for (int i = 0; i < varCount; i++) {
+                ids[i] = varIds.read(i);
+            }
+
+            int[][] tuples =
+                    new int[tupleCount][varCount];
+
+            for (int row = 0; row < tupleCount; row++) {
+                for (int col = 0; col < varCount; col++) {
+                    tuples[row][col] =
+                            flatTuples.read(
+                                    row * varCount + col
+                            );
+                }
+            }
+
+            getSolver(solverId)
+                    .table(ids, tuples);
+
+            return 0;
+
+        } catch (Throwable t) {
+            t.printStackTrace();
+            return -1;
+        }
+    }
+
     // --------------------------------------------------
     // Boolean / reification layer
     // --------------------------------------------------

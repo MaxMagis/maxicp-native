@@ -159,6 +159,17 @@ _lib.maxicp_all_different.argtypes = [
 ]
 _lib.maxicp_all_different.restype = ctypes.c_int
 
+# Table
+_lib.maxicp_table.argtypes = [
+    ctypes.c_void_p,
+    ctypes.c_longlong,
+    ctypes.POINTER(ctypes.c_int),
+    ctypes.c_int,
+    ctypes.POINTER(ctypes.c_int),
+    ctypes.c_int,
+]
+_lib.maxicp_table.restype = ctypes.c_int
+
 
 # --------------------------------------------------
 # Boolean / reification ABI
@@ -506,6 +517,57 @@ class MaxiCP:
             arr,
             len(ids),
         )
+
+    # --------------------------------------------------
+    # Table
+    # --------------------------------------------------
+
+    def table(self, variables, tuples):
+        self._check_open()
+
+        if not tuples:
+            raise ValueError(
+                "table requires at least one tuple"
+            )
+
+        for var in variables:
+            self._check_var(var)
+
+        var_count = len(variables)
+
+        for row in tuples:
+            if len(row) != var_count:
+                raise ValueError(
+                    "table tuple width does not match variable count"
+                )
+
+        VarArrayType = ctypes.c_int * var_count
+        var_ids = VarArrayType(
+            *(var._id for var in variables)
+        )
+
+        flat = [
+            int(value)
+            for row in tuples
+            for value in row
+        ]
+
+        TupleArrayType = ctypes.c_int * len(flat)
+        flat_tuples = TupleArrayType(*flat)
+
+        rc = _lib.maxicp_table(
+            self._thread,
+            self._solver_id,
+            var_ids,
+            var_count,
+            flat_tuples,
+            len(tuples),
+        )
+
+        if rc != 0:
+            raise MaxiCPError(
+                "maxicp_table failed"
+            )
 
     # --------------------------------------------------
     # Reification
