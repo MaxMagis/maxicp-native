@@ -1,5 +1,6 @@
 @echo off
 setlocal
+cd /d "%~dp0"
 
 echo ============================================================
 echo Building MaxiCP Native
@@ -49,7 +50,7 @@ echo.
 echo [4/4] Building maxicp_native.dll...
 call native-image.cmd ^
     --shared ^
-    -Ob ^
+    -O3 ^
     -cp "target\classes;%DEPS%" ^
     -o native\maxicp_native
 

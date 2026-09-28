@@ -7,6 +7,7 @@ import org.maxicp.cp.engine.core.CPIntVar;
 import org.maxicp.cp.engine.core.CPSolver;
 import org.maxicp.search.DFSearch;
 import org.maxicp.search.SearchStatistics;
+import org.maxicp.search.Searches;
 import org.maxicp.util.exception.InconsistencyException;
 
 import java.util.ArrayList;
@@ -14,17 +15,16 @@ import java.util.List;
 
 final class NativeMaxiCPSolver {
 
-    // --------------------------------------------------
-    // Result codes (must match the Python / C ABI)
-    // --------------------------------------------------
-
     static final int RESULT_UNSAT = 0;
     static final int RESULT_COMPLETE = 1;
     static final int RESULT_TIMEOUT_WITH_SOLUTION = 2;
     static final int RESULT_TIMEOUT_NO_SOLUTION = 3;
 
     private final CPSolver cp;
+
     private final List<CPIntVar> variables;
+
+    private final List<CPIntVar> searchVariables;
 
     private int[] solutionValues;
     private boolean hasSolution;
@@ -33,10 +33,23 @@ final class NativeMaxiCPSolver {
     NativeMaxiCPSolver() {
         cp = CPFactory.makeSolver();
         variables = new ArrayList<>();
+        searchVariables = new ArrayList<>();
 
         solutionValues = null;
         hasSolution = false;
         inconsistent = false;
+    }
+
+    // --------------------------------------------------
+    // Search-variable registration
+    // --------------------------------------------------
+
+    public void addSearchVariable(int varId) {
+        CPIntVar var = getVar(varId);
+
+        if (!searchVariables.contains(var)) {
+            searchVariables.add(var);
+        }
     }
 
     // --------------------------------------------------
@@ -575,16 +588,6 @@ final class NativeMaxiCPSolver {
                 continue;
             }
 
-            /*
-             * Important:
-             *
-             * As we discovered with MiniCP, isCompleted()==false
-             * does not necessarily mean timeout. A temporary
-             * objective bound may fail immediately before DFS
-             * actually starts.
-             *
-             * The real deadline is therefore authoritative.
-             */
             if (System.nanoTime() >= deadline) {
                 return foundAny
                         ? RESULT_TIMEOUT_WITH_SOLUTION
@@ -625,35 +628,17 @@ final class NativeMaxiCPSolver {
     // --------------------------------------------------
 
     private DFSearch makeSearch() {
+        List<CPIntVar> varsToSearch =
+                searchVariables.isEmpty()
+                        ? variables
+                        : searchVariables;
+
+        CPIntVar[] vars =
+                varsToSearch.toArray(new CPIntVar[0]);
+
         return CPFactory.makeDfs(
                 cp,
-                () -> {
-                    for (CPIntVar var : variables) {
-
-                        if (!var.isFixed()) {
-
-                            int value = var.min();
-
-                            return new Runnable[]{
-                                    () -> cp.post(
-                                            CPFactory.eq(
-                                                    var,
-                                                    value
-                                            )
-                                    ),
-
-                                    () -> cp.post(
-                                            CPFactory.neq(
-                                                    var,
-                                                    value
-                                            )
-                                    )
-                            };
-                        }
-                    }
-
-                    return new Runnable[0];
-                }
+                Searches.firstFailBinary(vars)
         );
     }
 

@@ -125,6 +125,26 @@ public final class NativeAPI {
     }
 
     // --------------------------------------------------
+    // Search variables
+    // --------------------------------------------------
+
+    @CEntryPoint(name = "maxicp_add_search_var")
+    public static int addSearchVariable(
+            IsolateThread thread,
+            long solverId,
+            int varId) {
+
+        try {
+            getSolver(solverId).addSearchVariable(varId);
+            return 0;
+
+        } catch (Throwable t) {
+            t.printStackTrace();
+            return -1;
+        }
+    }
+
+    // --------------------------------------------------
     // Constant constraints
     // --------------------------------------------------
 

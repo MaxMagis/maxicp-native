@@ -52,6 +52,14 @@ _lib.maxicp_boolvar.argtypes = [
 ]
 _lib.maxicp_boolvar.restype = ctypes.c_int
 
+# Search variables
+_lib.maxicp_add_search_var.argtypes = [
+    ctypes.c_void_p,
+    ctypes.c_longlong,
+    ctypes.c_int,
+]
+_lib.maxicp_add_search_var.restype = ctypes.c_int
+
 for _name in [
     "maxicp_eq_const",
     "maxicp_ne_const",
@@ -377,6 +385,25 @@ class MaxiCP:
             )
 
         return IntVar(self, var_id)
+
+    # --------------------------------------------------
+    # Search variables
+    # --------------------------------------------------
+
+    def add_search_var(self, var):
+        self._check_open()
+        self._check_var(var)
+
+        rc = _lib.maxicp_add_search_var(
+            self._thread,
+            self._solver_id,
+            var._id,
+        )
+
+        if rc != 0:
+            raise MaxiCPError(
+                "Failed to register search variable"
+            )
 
     # --------------------------------------------------
     # Constant constraints

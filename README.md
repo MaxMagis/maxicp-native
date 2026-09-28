@@ -10,19 +10,35 @@ Native CPython interface for MaxiCP using GraalVM Native Image.
 
 
 
+```
+
 CPMpy
 
-→ CPM\_maxicp\_native
+&#x20; ↓
 
-→ Python ctypes wrapper
+CPM\_maxicp\_native
 
-→ C ABI
+&#x20; ↓
 
-→ maxicp\_native.dll
+Python ctypes wrapper
 
-→ GraalVM Native Image
+&#x20; ↓
 
-→ MaxiCP
+C ABI
+
+&#x20; ↓
+
+maxicp\_native.dll
+
+&#x20; ↓
+
+GraalVM Native Image
+
+&#x20; ↓
+
+MaxiCP
+
+```
 
 
 
@@ -34,15 +50,43 @@ The runtime path uses ordinary CPython. GraalPy and a separately started JVM are
 
 
 
-\- Windows 11
+The project was developed and tested with:
 
-\- Python 3.10+
 
-\- Maven
 
-\- Oracle GraalVM with Native Image
+\- Windows 11 (64-bit)
+
+\- Python 3.13
+
+\- Oracle GraalVM JDK 25
+
+\- GraalVM Native Image
+
+\- Apache Maven
 
 \- MaxiCP 0.0.4
+
+
+
+Java, Maven, and `native-image.cmd` must be available on PATH.
+
+
+
+Verify the installation with:
+
+
+
+```bat
+
+java -version
+
+mvn -version
+
+native-image.cmd --version
+
+python --version
+
+```
 
 
 
@@ -50,11 +94,37 @@ The runtime path uses ordinary CPython. GraalPy and a separately started JVM are
 
 
 
-Run:
+Clone this repository and enter its directory:
 
 
 
-&#x20;   build\_native.bat
+```bat
+
+git clone <THIS-REPOSITORY-URL>
+
+cd maxicp-native
+
+```
+
+
+
+Build the Native Image shared library:
+
+
+
+```bat
+
+build\_native.bat
+
+```
+
+
+
+Maven automatically resolves the MaxiCP 0.0.4 dependency.
+
+
+
+The build script compiles the Java integration, constructs the dependency classpath, and invokes GraalVM Native Image with `-O3`.
 
 
 
@@ -62,7 +132,11 @@ The resulting shared library is:
 
 
 
-&#x20;   native\\maxicp\_native.dll
+```
+
+native\\maxicp\_native.dll
+
+```
 
 
 
@@ -70,11 +144,33 @@ The resulting shared library is:
 
 
 
+A virtual environment is recommended:
+
+
+
+```bat
+
+python -m venv .venv
+
+.venv\\Scripts\\activate
+
+```
+
+
+
 Install the Python wrapper in editable mode:
 
 
 
-&#x20;   python -m pip install -e .
+```bat
+
+python -m pip install -e .
+
+```
+
+
+
+The wrapper locates `native\\maxicp\_native.dll` relative to its own source file, so no absolute DLL path or `PYTHONPATH` configuration is required.
 
 
 
@@ -82,7 +178,15 @@ Install the Python wrapper in editable mode:
 
 
 
-&#x20;   python -c "from maxicp\_native import MaxiCP; cp=MaxiCP(); x=cp.int\_var(0,10); cp.eq(x,7); print(cp.solve(), x.value()); cp.close()"
+Run:
+
+
+
+```bat
+
+python -c "from maxicp\_native import MaxiCP; cp=MaxiCP(); x=cp.int\_var(0,10); cp.eq(x,7); print(cp.solve(), x.value()); cp.close()"
+
+```
 
 
 
@@ -90,7 +194,11 @@ Expected output:
 
 
 
-&#x20;   True 7
+```
+
+True 7
+
+```
 
 
 
@@ -98,15 +206,19 @@ Expected output:
 
 
 
-When the CPMpy backend is installed and registered:
+When the corresponding CPMpy backend is installed and registered, MaxiCP can be selected through CPMpy with:
 
 
 
-&#x20;   model.solve(solver="maxicp\_native")
+```python
+
+model.solve(solver="maxicp\_native")
+
+```
 
 
 
-The backend translates supported CPMpy expressions to MaxiCP operations while propagation, search, and optimization remain solver-side.
+The CPMpy backend translates supported CPMpy expressions to MaxiCP operations while propagation, search, and optimization remain solver-side.
 
 
 
