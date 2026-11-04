@@ -1,0 +1,96 @@
+[
+  {
+    "name": "org.maxicp.modeling.constraints.ExpressionIsTrue",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$EqEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$AndEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$OrEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$ImpEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$IffEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$NotEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator",
+    "fields": [
+      {
+        "name": "evaluators",
+        "allowUnsafeAccess": false
+      }
+    ]
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$NeEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$LtEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$LeEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$GtEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$GeEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$AddEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$SubEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$MulEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$DivEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$NegEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$DistEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$AbsEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$LongEvaluator",
+    "allDeclaredConstructors": true
+  },
+  {
+    "name": "org.xcsp.common.predicates.TreeEvaluator$VariableEvaluator",
+    "allDeclaredConstructors": true
+  }
+]
