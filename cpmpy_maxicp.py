@@ -24,9 +24,8 @@ MAX_TABLE_ASSIGNMENTS = 10_000
 def _arithmetic_table(c):
     """Compile simple arithmetic equalities into bounded positive tables.
 
-    Division/modulo are restricted to nonnegative dividends and strictly
-    positive divisors, where floor and truncation semantics agree.
-    Unsupported shapes, empty relations and oversized products are unchanged.
+    Division/modulo support signed dividends and strictly positive divisors.
+    Empty relations return False; oversized products are unchanged.
     """
     if getattr(c, 'name', None) != '==' or len(c.args) != 2:
         return None
@@ -44,7 +43,7 @@ def _arithmetic_table(c):
             continue
         def lower(a):
             return int(a) if is_int(a) else int(a.lb)
-        if op in ('div', 'mod') and (lower(args[0]) < 0 or lower(args[1]) <= 0):
+        if op in ('div', 'mod') and lower(args[1]) <= 0:
             continue
         variables = list(get_variables(c))
         if not variables:
@@ -61,15 +60,16 @@ def _arithmetic_table(c):
             if op == 'mul':
                 result = vals[0] * vals[1]
             elif op == 'div':
-                result = vals[0] // vals[1]
+                result = (abs(vals[0]) // vals[1]) * (-1 if vals[0] < 0 else 1)
             elif op == 'mod':
-                result = vals[0] % vals[1]
+                result = vals[0] - vals[1] * ((abs(vals[0]) // vals[1]) * (-1 if vals[0] < 0 else 1))
             else:
                 result = abs(vals[0])
             if result == value(rhs):
                 rows.append(row)
         if rows:
             return cp.Table(variables, rows)
+        return False
     return None
 
 
@@ -128,6 +128,27 @@ def _rewrite_constraint(c):
     """Conservative top-level rewrites; leave other expression shapes intact."""
     name = getattr(c, 'name', None)
     args = getattr(c, 'args', ())
+    # Bounded truth tables also cover projected enumeration blocking clauses.
+    if name in ('or', 'xor') or (name == '==' and any(
+            getattr(a, 'name', None) in ('or', 'xor') for a in args)):
+        variables = list(get_variables(c))
+        size = math.prod(int(v.ub)-int(v.lb)+1 for v in variables)
+        if variables and size <= MAX_TABLE_ASSIGNMENTS:
+            old = [v._value for v in variables]
+            rows = []
+            try:
+                for row in product(*(range(int(v.lb), int(v.ub)+1) for v in variables)):
+                    for v, val in zip(variables, row):
+                        v._value = bool(val) if v.is_bool() else val
+                    val = c.value()
+                    if val is None:
+                        raise NotImplementedError('Undefined logical relation')
+                    if bool(val):
+                        rows.append(row)
+            finally:
+                for v, val in zip(variables, old):
+                    v._value = val
+            return [cp.Table(variables, rows)] if rows else [False]
     if name in ('cumulative', 'no_overlap'):
         return _scheduling_tables(c)
     if name == 'allequal' and len(args) >= 2:
@@ -246,6 +267,12 @@ class CPM_maxicp(SolverInterface):
                                             objective=self.objective_value_)
                     return True
             rewritten = [r for c in constraints for r in _rewrite_constraint(c)]
+            if any(is_false_cst(c) for c in rewritten):
+                self.cpm_status.exitstatus = ExitStatus.UNSATISFIABLE
+                self.cpm_status.solve_time = 0.0
+                self.last_result = dict(status='UNSAT', raw_status='TRANSFORMATION',
+                                        solution=None, objective=None)
+                return False
             export_model = cp.Model(rewritten)
             if objective is not None:
                 (export_model.minimize if self._model.objective_is_min else
